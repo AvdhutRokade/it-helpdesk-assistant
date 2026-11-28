@@ -1,0 +1,51 @@
+{
+  "directory": {
+    "amit.s": {
+      "username": "amit.s",
+      "name": "Amit Sharma",
+      "department": "Engineering"
+    },
+    "neha.r": {
+      "username": "neha.r",
+      "name": "Neha Rao",
+      "department": "Finance"
+    },
+    "rahul.m": {
+      "username": "rahul.m",
+      "name": "Rahul Mehta",
+      "department": "Sales"
+    },
+    "sana.k": {
+      "username": "sana.k",
+      "name": "Sana Khan",
+      "department": "HR"
+    },
+    "vikram.p": {
+      "username": "vikram.p",
+      "name": "Vikram Patel",
+      "department": "Engineering"
+    },
+    "divya.n": {
+      "username": "divya.n",
+      "name": "Divya Nair",
+      "department": "Marketing"
+    },
+    "arjun.t": {
+      "username": "arjun.t",
+      "name": "Arjun Tiwari",
+      "department": "Operations"
+    }
+  },
+  "initial_tickets": [
+    {
+      "ticket_id": "INC-1042",
+      "user": "rahul.m",
+      "category": "Email > Outlook",
+      "priority": "Normal",
+      "summary": "Outlook not syncing",
+      "status": "Open",
+      "created_at": "yesterday",
+      "idempotency_key": "seed-inc-1042"
+    }
+  ]
+}

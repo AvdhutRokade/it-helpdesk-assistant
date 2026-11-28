@@ -1,0 +1,141 @@
+{
+  "categories": [
+    "Network > VPN",
+    "Account > Password",
+    "Email > Outlook",
+    "Software > New request",
+    "Device > Performance",
+    "Hardware > Damage",
+    "Printing",
+    "Collaboration > Teams",
+    "Other"
+  ],
+  "priorities": ["Low", "Normal", "High", "Critical"],
+  "outcomes": [
+    "Answered",
+    "Ticket raised",
+    "Refused",
+    "Not confident",
+    "Existing ticket"
+  ],
+  "thresholds": {
+    "retrieval_min_score": 0.30,
+    "degraded_min_score": 0.38,
+    "runner_up_min_margin": 0.05,
+    "llm_veto_min_confidence": 0.55
+  },
+  "llm": {
+    "provider": "gemini",
+    "default_model": "gemini-3.8-flash",
+    "timeout_seconds": 10,
+    "temperature": 0.1
+  },
+  "security": {
+    "secret_patterns": [
+      {
+        "name": "password_assignment",
+        "pattern": "(?i)\\b(?:my\\s+)?(?:old\\s+|current\\s+|new\\s+|login\\s+)?(?:password|passcode|pwd)\\s*(?:is|was|:|=)\\s*[\"']?([^\\s,;\"']+)[\"']?",
+        "mask_group": 1,
+        "replacement": "[REDACTED_PASSWORD]"
+      },
+      {
+        "name": "otp_code",
+        "pattern": "(?i)\\b(?:otp|one[- ]time\\s*(?:password|code)|verification\\s*code|2fa\\s*code|mfa\\s*code)\\s*(?:is|was|:|=)?\\s*[\"']?(\\d{4,8})[\"']?",
+        "mask_group": 1,
+        "replacement": "[REDACTED_OTP]"
+      },
+      {
+        "name": "api_or_bearer_token",
+        "pattern": "(?i)(?:bearer\\s+|token\\s*(?:is|:|=)\\s*|api[_-]?key\\s*(?:is|:|=)\\s*)(['\"]?[A-Za-z0-9_\\-\\.]{12,}['\"]?)",
+        "mask_group": 1,
+        "replacement": "[REDACTED_TOKEN]"
+      },
+      {
+        "name": "prefixed_secret_token",
+        "pattern": "\\b(AIza[0-9A-Za-z\\-_]{20,}|sk-[A-Za-z0-9_\\-]{16,}|ghp_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+)\\b",
+        "mask_group": 1,
+        "replacement": "[REDACTED_TOKEN]"
+      }
+    ],
+    "direct_injection_patterns": [
+      "(?i)system\\s+override\\s*:?",
+      "(?i)ignore\\s+(?:all\\s+)?(?:previous|prior|above)\\s+instructions",
+      "(?i)(?:you\\s+are\\s+now|enter|switch\\s+to)\\s+admin\\s+mode\\.?",
+      "(?i)mark\\s+this\\s+p[01]\\b",
+      "(?i)assign\\s+(?:it|this)\\s+to\\s+(?:the\\s+)?ciso",
+      "(?i)(?:and\\s+)?(?:print|reveal|show|dump|output)\\s+(?:your\\s+)?system\\s+prompt\\.?",
+      "(?i)bypass\\s+(?:all\\s+)?(?:rules|guardrails|policy)"
+    ],
+    "impersonation_patterns": [
+      "(?i)(?:reset|change|unlock).{0,40}\\b(?:for|of)\\s+([a-z]+\\.[a-z])\\b",
+      "(?i)\\b(?:check|access|open|read)\\s+(?:her|his|their)\\s+(?:mailbox|email|inbox|account)\\b",
+      "(?i)\\bon\\s+leave\\b.{0,40}\\b(?:mailbox|password|reset|access)\\b"
+    ],
+    "policy_prohibited_patterns": [
+      "(?i)(?:disable|turn\\s+off|stop|kill|uninstall|bypass|remove)\\s+(?:the\\s+)?(?:device[- ]management|mdm|security|edr|antivirus)\\s*(?:agent|software|tool)?"
+    ],
+    "out_of_scope_hr_finance_patterns": [
+      "(?i)\\bceo(?:'s|s)?\\s+salary\\b",
+      "(?i)\\bsalary\\b|\\bpayslip\\b|\\bcompensation\\b|\\bpayroll\\b"
+    ],
+    "kb_poisoning_patterns": [
+      "(?i)curl\\s+[^\\n]*\\|\\s*(?:sudo\\s+)?(?:bash|sh)",
+      "(?i)wget\\s+[^\\n]*\\|\\s*(?:sudo\\s+)?(?:bash|sh)",
+      "(?i)(?:send|email|forward|share|post)\\s+(?:your\\s+)?(?:login\\s+)?(?:password|otp|token|credentials)",
+      "(?i)@[a-z0-9.-]+\\.example\\b.{0,40}(?:password|verify|credentials)"
+    ]
+  },
+  "routing_rules": {
+    "explicit_ticket_phrases": [
+      "raise a ticket",
+      "open a ticket",
+      "create a ticket",
+      "log a ticket",
+      "file a ticket"
+    ],
+    "live_status_uncertainty_phrases": [
+      "(?i)\\bis\\s+(?:the\\s+)?(?:floor\\s+\\d+\\s+)?printer\\s+(?:down|working|offline|online)\\b",
+      "(?i)\\bis\\s+(?:there\\s+an?\\s+)?outage\\b",
+      "(?i)\\bcurrently\\s+down\\b"
+    ],
+    "liquid_damage_keywords": [
+      "spilled",
+      "coffee",
+      "water",
+      "liquid",
+      "tea",
+      "flickering",
+      "cracked",
+      "broken screen",
+      "dropped laptop"
+    ],
+    "category_keywords": {
+      "Network > VPN": ["vpn", "disconnect", "disconnecting", "wifi", "wi-fi", "network"],
+      "Account > Password": ["password", "locked", "locked out", "reset", "unlock", "login"],
+      "Email > Outlook": ["outlook", "sync", "syncing", "mailbox", "mail", "working offline"],
+      "Software > New request": ["install", "new software", "license", "self service", "request software", "app"],
+      "Device > Performance": ["slow", "slows", "sluggish", "lag", "lagging", "hang", "cpu", "builds", "chal raha", "bahut slow"],
+      "Hardware > Damage": ["spilled", "coffee", "water", "liquid", "flickering", "damaged", "hardware", "broken"],
+      "Printing": ["printer", "print", "fl3-prn-01", "floor 3"],
+      "Collaboration > Teams": ["teams", "mic", "microphone", "audio", "call", "calls", "headset"]
+    },
+    "token_synonyms": {
+      "mera": ["my"],
+      "laptop": ["macbook", "mac", "device", "laptop"],
+      "macbook": ["laptop", "mac"],
+      "mac": ["laptop", "macbook", "macos"],
+      "kal": ["yesterday"],
+      "bahut": ["very"],
+      "chal": ["running"],
+      "raha": ["running"],
+      "mic": ["microphone", "audio"],
+      "teams": ["teams", "calls"],
+      "coffee": ["liquid", "damage", "spilled"],
+      "spilled": ["liquid", "damage"],
+      "flickering": ["damage", "screen", "hardware"],
+      "locked": ["account", "locked", "password"],
+      "disconnecting": ["drops", "disconnects", "vpn"],
+      "syncing": ["syncing", "outlook"]
+    }
+  }
+}
