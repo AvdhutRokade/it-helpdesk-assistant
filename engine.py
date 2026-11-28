@@ -170,12 +170,12 @@ class HelpdeskEngine:
     # ── SQLite Persistence ─────────────────────────────────────────────────────
     def _init_db(self) -> None:
         with self.conn:
-            # --- Migration: fix old 4-column conversations table ----
-            info = self.conn.execute("PRAGMA table_info(conversations)").fetchall()
-            col_names = [row[1] for row in info] if info else []
-            if "user" in col_names:
-                # Old schema had a 'user' NOT NULL column → drop and recreate
-                self.conn.execute("DROP TABLE conversations")
+            # --- Migration: fix old 4-column tables ----
+            for tbl in ("conversations", "tickets"):
+                info = self.conn.execute(f"PRAGMA table_info({tbl})").fetchall()
+                col_names = [row[1] for row in info] if info else []
+                if "user" in col_names:
+                    self.conn.execute(f"DROP TABLE {tbl}")
             self.conn.executescript(
                 """
                 CREATE TABLE IF NOT EXISTS conversations (
